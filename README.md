@@ -17,7 +17,6 @@ This is a sandbox-style GitHub repo intended for an assortment of curious (mostl
 | [Speed Testing](https://play.hakmal.com/projects/speed-testing/) | A quick way to do speed tests in class with students. | Published |
 | [Inquiry Plates](https://play.hakmal.com/projects/inquiry-plates/) | A set of inquiry-based learning materials for exploring cultural probing directions. | WIP |
 | [Family Atlas](https://play.hakmal.com/projects/family-atlas/) | A family tree management and visualisation tool. | WIP |
-| [Marking Minion](https://play.hakmal.com/projects/marking-minion/) | A lightweight, local-first marking calculator for Moodle-style assessment rubrics. | Published |
 | [Possibility Engine](https://play.hakmal.com/projects/possibility-engine/) | An engine for idea disruption and exploring new perspectives and possibilities. | Published |
 | [Groupings Tool](https://play.hakmal.com/projects/groupings/) | A handy tool for creating and managing assigned groups. | Published |
 | [Cardboard](https://play.hakmal.com/projects/cardboard/) | A handy card deck maker for drafting, shuffling, and revealing card-based activities. | WIP |
