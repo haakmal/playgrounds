@@ -1,48 +1,37 @@
-# Philosophical Atlas — Increment 11: philosophy-filtered discovery
+# Philosophical Atlas — Increment 12
 
-Apply after Increment 10. This is an overlay, not a complete baseline.
+Applies after Increment 11. Overlay only; preserves Git history.
 
 ## Changes
+- Node labels use title case for all words, including dotted initials (A. J. Ayer).
+- Connected nodes dynamically reflow as new nodes appear; force relaxation stops after a bounded number of frames.
+- Moving a node reflows its neighbors when released while preserving the moved position.
+- Viewport toolbar includes an Arrange control for manual decluttering.
+- Discover Hidden now lists only nodes deliberately hidden by the researcher, not items hidden by branch collapse or source filters.
+- Philosophy category filter from Increment 11 remains unchanged; ordinary Wikipedia links still cannot enter the graph without passing it.
 
-- Wikipedia outbound links no longer enter the concept graph indiscriminately.
-- Server retrieves Wikipedia categories for candidates in batches of up to 50 and accepts only links with explicit philosophy-related category signals.
-- Unclassified and non-philosophy articles are excluded; an unavailable category endpoint fails closed instead of displaying arbitrary links.
-- Graph and inspector retain the existing source-provenance UI.
-- Discovery status now reports the number of accepted links.
-- Server retains Wikimedia-only access with no paid APIs.
-
-## Limitations
-
-This is a conservative **category-based discovery filter**, not a semantic philosophy classifier. Wikipedia category coverage is incomplete, so legitimate concepts may be missed, and a category match is not proof that a conceptual relationship is philosophically valid. Source-driven discovery can still differ in quality from the curated demonstration graph. The local daily counter counts concept requests, not each Wikimedia upstream call; upstream category checks add network traffic but no OpenAlex charges.
-
-## Installation
-
-```sh
+## Install
+```bash
 cd ~/Projects/philosophical-atlas
 git status --short
-tar -tzf ~/Downloads/philosophical-atlas-increment-11.tar.gz
-tar -xzf ~/Downloads/philosophical-atlas-increment-11.tar.gz
+tar -tzf ~/Downloads/philosophical-atlas-increment-12.tar.gz
+tar -xzf ~/Downloads/philosophical-atlas-increment-12.tar.gz
+git diff --check
+node test_sources.js
 python3 -m unittest -v test_server.py
 python3 server.py
 ```
+Open http://localhost:8000 and try Autonomy > successive expansions, then dragging nodes close together.
+Try A. j. ayer; toggle sources, collapse a branch, manually hide a node and check Discover.
 
-Open http://localhost:8000. Stop server with Ctrl+C.
-
-## Test
-
-1. Disable Sample data from Viewport > Sources and reset the starting concept to Autonomy.
-2. Expand Autonomy and other discovered nodes; check that geography, sports and arbitrary article hyperlinks are no longer rendered as connected philosophical nodes.
-3. Inspect the Concept / Reference panel and status message. Check manual nodes, collecting, linking, hiding and source toggles still work.
-4. Test an interdisciplinary or unfamiliar query: it may yield no expansions when its outgoing pages lack philosophy category metadata.
-5. Run the offline tests; they explicitly reject the Aeolian Islands / baseball examples.
-
-## Commit and rollback
-
-```sh
-git add index.html server.py test_server.py INCREMENT.md
-git diff --cached --check
-git commit -m "Data: filter live discovery to philosophy categories"
-git tag v0.4.2
+## Commit
+```bash
+git add index.html INCREMENT.md
+git commit -m "UI: reflow concept graph and distinguish manual hiding"
+git tag v0.4.3
 ```
 
-To reverse committed changes without rewriting Git history: `git revert HEAD`.
+## Rollback
+```bash
+git revert HEAD
+```
