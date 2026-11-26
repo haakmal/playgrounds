@@ -1,48 +1,34 @@
-# Philosophical Atlas — Increment 03
+# Philosophical Atlas - Increment 04
 
-Requires: baseline v0.1.0, Increment 01, and Increment 02 (v0.3.0).
+Requires Increment 03 (v0.3.1) applied to the baseline project.
 
-## Corrective changes
-- Fixed contextual SVG controls: prevent node pointer-up from consuming button activation and re-rendering before click.
-- Explore/Collapse (blue square), Return (dark diamond) and Collect/Remove (ochre circle) use distinct shapes and colours.
-- Collect now updates the collection, collected node marker and pair/triple pathways, and expands its panel.
-- Return is visibly disabled until there is a preceding visited node.
-- Relationship and concept count is now near the top centre.
-- Help copy is hidden by default; `?` in Discover, Reference, Collection and Allowance toggles it.
-- Changing a starting-point exploration retains the research collection; Reset remains a canvas reset but not a destructive collection clear.
+## Changes
+- Right-hand floating workspace stacks Concept / Reference above Collection. Each panel opens/collapses independently.
+- Collector uses available rail height with internal scroll and can be maximised over the canvas; close by toggle, backdrop, or Escape.
+- Node action controls reduced from ~32-34px to ~22px. Controls: blue explore/collapse, charcoal return, green collect, red remove. Labels appear on hover/focus and SVG titles are available.
+- Viewport toolbar includes labelled hover/focus hints and monochrome hover feedback.
+- Existing example concepts, reference links, export, pan/zoom, node dragging and collection combinations preserved.
 
-## Install and test
-From the project root with a clean Git worktree:
-
-```bash
+## Apply
+```sh
+cd ~/Projects/philosophical-atlas
 git status --short
-tar -tzf ~/Downloads/philosophical-atlas-increment-03.tar.gz
-tar -xzf ~/Downloads/philosophical-atlas-increment-03.tar.gz
+tar -tzf ~/Downloads/philosophical-atlas-increment-04.tar.gz
+tar -xzf ~/Downloads/philosophical-atlas-increment-04.tar.gz
 git diff --check
 python3 -m http.server 8000
 ```
-
-Open `http://localhost:8000` and test node controls. Stop the server with Ctrl+C.
-
-### Manual verification
-1. Select a different concept, then Return; it should navigate back.
-2. Collect 3 nodes (e.g., free will, determinism, causation). The collection shows 3 chips, 3 pairs and 1 triple.
-3. Remove a node with its ring action or the chip's × button. Combinations update.
-4. Explore and collapse nodes. Drag the canvas and individual nodes without accidental actions.
-5. Test each panel's `?` toggle, including when its panel is collapsed.
-6. Verify counts at the top, including on narrower screens; inspect export JSON.
+Visit http://localhost:8000. Confirm the collector scrolls with several collected concepts; maximise/minimise it; close via Escape or backdrop; collapse and reopen each panel separately; test all node controls and toolbar hover hints. Stop the server with Ctrl+C.
 
 ## Commit
-
-```bash
+```sh
 git add index.html INCREMENT.md
-git commit -m "Fix contextual node controls and collection interactions"
-git tag v0.3.1
+git commit -m "UI: stack research panels and compact node actions"
+git tag v0.3.2
 ```
 
 ## Rollback
-Before commit: `git restore index.html INCREMENT.md` (if INCREMENT.md is untracked, remove it instead).
-After commit: `git revert HEAD` (preserves Git history).
+After committing, use `git revert HEAD` to undo the increment without discarding history. Before committing, use `git restore index.html INCREMENT.md` for tracked files (note: untracked INCREMENT.md may need to be deleted manually). Check `git status` before applying a later patch.
 
-## Limitations
-Uses local demonstration data. Reference searches remain exploratory, not assertions of conceptual support. JavaScript syntax and HTML structure checked; full browser interaction QA should be completed locally.
+## Validation
+Static HTML and JavaScript syntax were checked; no browser automation was available in this runtime. No APIs or external libraries are used.
