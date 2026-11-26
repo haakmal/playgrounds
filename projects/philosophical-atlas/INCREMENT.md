@@ -1,37 +1,35 @@
-# Philosophical Atlas — Increment 07
+# Philosophical Atlas — Increment 08
 
-Requires Increment 06. Apply over the existing Git working tree.
+Requires baseline and Increments 01–07. This is an overlay patch, not a fresh install.
 
 ## Changes
-
-- Node-based unlink action (select a linked node, click Unlink, then click the connected node). Clicking a user-created edge also provides Unlink concepts in the inspector.
-- Contextual explore and collapse controls now appear only when a change is possible.
-- Hidden concepts are counted in Discover and can be restored individually. Expansion can redisplay connected hidden nodes.
-- Square nodes receive square selection outlines. Context actions are laid out dynamically.
-- Improved starting-point list and chip-remove button spacing; centred action glyphs.
-- Data allowance collapses whenever the collector opens, including maximised mode.
-
-No live API calls.
+- Collapsed Discover header shows `N hidden` when any concepts are hidden; the header status disappears when expanded.
+- Concept/Reference panel dims and becomes non-interactive while the Collector is maximised.
+- Maximised Collector elevates Constructed Pathways directly beneath the summary tiles with a larger, card-based layout.
+- Google Scholar added as a collection-wide search destination and for each user-constructed pathway.
+- No APIs, external dependencies or billing functionality added. External search destinations open in new tabs.
 
 ## Apply and test
-
-```bash
+```sh
 cd ~/Projects/philosophical-atlas
 git status --short
-tar -tzf ~/Downloads/philosophical-atlas-increment-07.tar.gz
-tar -xzf ~/Downloads/philosophical-atlas-increment-07.tar.gz
+tar -tzf ~/Downloads/philosophical-atlas-increment-08.tar.gz
+tar -xzf ~/Downloads/philosophical-atlas-increment-08.tar.gz
 git diff --check
 python3 -m http.server 8000
 ```
 
-In the browser test: link two nodes, select their connection and unlink; link again and use the node Unlink action; hide a node and restore from Discover; expand/collapse from an existing node; select a square node; collect multiple concepts; open collector while allowance is expanded.
+Check in your browser:
+1. Hide two nodes and collapse Discover: its title reports `2 hidden` (updated count); expand it to restore a node.
+2. Maximise Collector: Concept/Reference should visually dim and no longer receive pointer events.
+3. Create a link between two nodes (and collect at least one endpoint), then maximise Collector: Constructed Pathways appears prominently after the summary tiles.
+4. Collect keywords and open Google Scholar in Search Points; check constructed pathway Scholar links.
+5. Restore the Collector from maximised view and confirm the inspector works again.
 
-Stop the server with Ctrl+C.
-
-```bash
+Stop the server with Ctrl+C. Commit:
+```sh
 git add index.html INCREMENT.md
-git commit -m "Fix node linking, contextual actions and panel coordination"
-git tag v0.3.5
+git commit -m "UI: clarify hidden status and prioritize constructed pathways"
+git tag v0.3.6
 ```
-
-Rollback committed changes via `git revert HEAD`. To discard only uncommitted changes after reviewing `git diff`, use `git restore index.html INCREMENT.md`.
+Rollback the committed increment with `git revert HEAD`, or before committing with `git restore index.html INCREMENT.md` (only if you have no unrelated edits in these files).
