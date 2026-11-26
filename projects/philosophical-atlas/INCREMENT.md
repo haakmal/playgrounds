@@ -1,34 +1,41 @@
-# Philosophical Atlas - Increment 04
+# Philosophical Atlas — Increment 05
 
-Requires Increment 03 (v0.3.1) applied to the baseline project.
+Requires the baseline and increments 01–04. This is an overlay, not a standalone application.
 
 ## Changes
-- Right-hand floating workspace stacks Concept / Reference above Collection. Each panel opens/collapses independently.
-- Collector uses available rail height with internal scroll and can be maximised over the canvas; close by toggle, backdrop, or Escape.
-- Node action controls reduced from ~32-34px to ~22px. Controls: blue explore/collapse, charcoal return, green collect, red remove. Labels appear on hover/focus and SVG titles are available.
-- Viewport toolbar includes labelled hover/focus hints and monochrome hover feedback.
-- Existing example concepts, reference links, export, pan/zoom, node dragging and collection combinations preserved.
+
+- Consistent charcoal/black hover and keyboard-focus styling for ordinary buttons, panel controls, navigation and reference links.
+- Node action hover colours shift to lighter semantic tints (blue for exploration, green for collection, red for removal, grey for return) without introducing black border hovers.
+- Clicking the title/header area of each floating panel now toggles collapse. The icon buttons remain independent and do not toggle the header as a side effect.
+- Collector displays deduplicated, known references from selected concepts exactly once, with concept provenance.
+- Collector shows up to three collection-wide discovery destinations: SEP search, Wikipedia search and OpenAlex works search. No pair/triple permutation lists or duplicate source links.
+- Empty collection states and help text updated.
+
+## Data limitations
+
+All concepts, descriptions and direct references are sample data inherited from earlier increments. The collector does not fetch or validate external results; links to research searches open the source websites. No OpenAlex API calls or charges are incurred by the local app.
 
 ## Apply
-```sh
+
+```bash
 cd ~/Projects/philosophical-atlas
 git status --short
-tar -tzf ~/Downloads/philosophical-atlas-increment-04.tar.gz
-tar -xzf ~/Downloads/philosophical-atlas-increment-04.tar.gz
+tar -tzf ~/Downloads/philosophical-atlas-increment-05.tar.gz
+tar -xzf ~/Downloads/philosophical-atlas-increment-05.tar.gz
 git diff --check
 python3 -m http.server 8000
 ```
-Visit http://localhost:8000. Confirm the collector scrolls with several collected concepts; maximise/minimise it; close via Escape or backdrop; collapse and reopen each panel separately; test all node controls and toolbar hover hints. Stop the server with Ctrl+C.
+
+Open http://localhost:8000. Test clicking panel headers and icon controls separately, collector deduplication, reference and toolbar hovers, and expand/collapse of the research workspace. End server with Ctrl+C.
 
 ## Commit
-```sh
+
+```bash
 git add index.html INCREMENT.md
-git commit -m "UI: stack research panels and compact node actions"
-git tag v0.3.2
+git commit -m "UI: unify hover states and focus collection on sources"
+git tag v0.3.3
 ```
 
 ## Rollback
-After committing, use `git revert HEAD` to undo the increment without discarding history. Before committing, use `git restore index.html INCREMENT.md` for tracked files (note: untracked INCREMENT.md may need to be deleted manually). Check `git status` before applying a later patch.
 
-## Validation
-Static HTML and JavaScript syntax were checked; no browser automation was available in this runtime. No APIs or external libraries are used.
+Before commit: `git restore index.html INCREMENT.md` (only if both files were tracked and there are no changes you want to keep). After commit: `git revert HEAD`.
