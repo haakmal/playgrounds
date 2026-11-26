@@ -1,42 +1,37 @@
-# Philosophical Atlas - Increment 06
+# Philosophical Atlas — Increment 07
 
-Requires baseline v0.1.0 and increments 01-05. This is an overlay patch, not a standalone application.
+Requires Increment 06. Apply over the existing Git working tree.
 
 ## Changes
 
-- Panel headings remain clickable, without the distracting dark hover. Header controls retain black hover styling.
-- Node actions dismiss on clicking the blank canvas or pressing Escape. Hide removes a node from view without deleting it. Discover provides a list of hidden nodes to restore.
-- Collected nodes are visibly green; user-added concepts appear as dashed-outline squares, not circular catalog nodes.
-- User-added concepts can be linked to an existing node. Select a custom node, choose Link, then select its destination. The connection is marked as a provisional, user-constructed pathway, not a verified philosophical argument.
-- Collector gains an overview of concept count, deduplicated known references and constructed pathways. The expanded view uses larger summary tiles.
-- User-added concepts participate in collection-wide SEP/Wikipedia/OpenAlex research searches; a separate fallback search covers user terms without verified sample references.
-- Collector expand/collapse uses consistent SVG icons rather than a font-specific glyph.
+- Node-based unlink action (select a linked node, click Unlink, then click the connected node). Clicking a user-created edge also provides Unlink concepts in the inspector.
+- Contextual explore and collapse controls now appear only when a change is possible.
+- Hidden concepts are counted in Discover and can be restored individually. Expansion can redisplay connected hidden nodes.
+- Square nodes receive square selection outlines. Context actions are laid out dynamically.
+- Improved starting-point list and chip-remove button spacing; centred action glyphs.
+- Data allowance collapses whenever the collector opens, including maximised mode.
 
-## Limits
+No live API calls.
 
-All relationships, references and concept descriptions are demonstration data. A manually constructed pathway is not independently corroborated. There are no API requests, API keys or charges.
-
-## Apply
+## Apply and test
 
 ```bash
 cd ~/Projects/philosophical-atlas
 git status --short
-tar -tzf ~/Downloads/philosophical-atlas-increment-06.tar.gz
-tar -xzf ~/Downloads/philosophical-atlas-increment-06.tar.gz
+tar -tzf ~/Downloads/philosophical-atlas-increment-07.tar.gz
+tar -xzf ~/Downloads/philosophical-atlas-increment-07.tar.gz
 git diff --check
 python3 -m http.server 8000
 ```
 
-Open http://localhost:8000 and test: select/dismiss node actions, hide/restore, collect/uncollect, add a custom concept, link it to an existing concept, inspect constructed pathways, and maximise/restore the collector. Stop the server with Ctrl+C.
+In the browser test: link two nodes, select their connection and unlink; link again and use the node Unlink action; hide a node and restore from Discover; expand/collapse from an existing node; select a square node; collect multiple concepts; open collector while allowance is expanded.
 
-## Commit
+Stop the server with Ctrl+C.
 
 ```bash
 git add index.html INCREMENT.md
-git commit -m "UI: hide nodes and introduce collected research pathways"
-git tag v0.3.4
+git commit -m "Fix node linking, contextual actions and panel coordination"
+git tag v0.3.5
 ```
 
-## Rollback
-
-Before commit: `git restore index.html INCREMENT.md` (only if you do not need to preserve uncommitted edits). After commit: `git revert HEAD`.
+Rollback committed changes via `git revert HEAD`. To discard only uncommitted changes after reviewing `git diff`, use `git restore index.html INCREMENT.md`.
