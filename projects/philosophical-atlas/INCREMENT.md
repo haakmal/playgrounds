@@ -1,41 +1,42 @@
-# Philosophical Atlas — Increment 05
+# Philosophical Atlas - Increment 06
 
-Requires the baseline and increments 01–04. This is an overlay, not a standalone application.
+Requires baseline v0.1.0 and increments 01-05. This is an overlay patch, not a standalone application.
 
 ## Changes
 
-- Consistent charcoal/black hover and keyboard-focus styling for ordinary buttons, panel controls, navigation and reference links.
-- Node action hover colours shift to lighter semantic tints (blue for exploration, green for collection, red for removal, grey for return) without introducing black border hovers.
-- Clicking the title/header area of each floating panel now toggles collapse. The icon buttons remain independent and do not toggle the header as a side effect.
-- Collector displays deduplicated, known references from selected concepts exactly once, with concept provenance.
-- Collector shows up to three collection-wide discovery destinations: SEP search, Wikipedia search and OpenAlex works search. No pair/triple permutation lists or duplicate source links.
-- Empty collection states and help text updated.
+- Panel headings remain clickable, without the distracting dark hover. Header controls retain black hover styling.
+- Node actions dismiss on clicking the blank canvas or pressing Escape. Hide removes a node from view without deleting it. Discover provides a list of hidden nodes to restore.
+- Collected nodes are visibly green; user-added concepts appear as dashed-outline squares, not circular catalog nodes.
+- User-added concepts can be linked to an existing node. Select a custom node, choose Link, then select its destination. The connection is marked as a provisional, user-constructed pathway, not a verified philosophical argument.
+- Collector gains an overview of concept count, deduplicated known references and constructed pathways. The expanded view uses larger summary tiles.
+- User-added concepts participate in collection-wide SEP/Wikipedia/OpenAlex research searches; a separate fallback search covers user terms without verified sample references.
+- Collector expand/collapse uses consistent SVG icons rather than a font-specific glyph.
 
-## Data limitations
+## Limits
 
-All concepts, descriptions and direct references are sample data inherited from earlier increments. The collector does not fetch or validate external results; links to research searches open the source websites. No OpenAlex API calls or charges are incurred by the local app.
+All relationships, references and concept descriptions are demonstration data. A manually constructed pathway is not independently corroborated. There are no API requests, API keys or charges.
 
 ## Apply
 
 ```bash
 cd ~/Projects/philosophical-atlas
 git status --short
-tar -tzf ~/Downloads/philosophical-atlas-increment-05.tar.gz
-tar -xzf ~/Downloads/philosophical-atlas-increment-05.tar.gz
+tar -tzf ~/Downloads/philosophical-atlas-increment-06.tar.gz
+tar -xzf ~/Downloads/philosophical-atlas-increment-06.tar.gz
 git diff --check
 python3 -m http.server 8000
 ```
 
-Open http://localhost:8000. Test clicking panel headers and icon controls separately, collector deduplication, reference and toolbar hovers, and expand/collapse of the research workspace. End server with Ctrl+C.
+Open http://localhost:8000 and test: select/dismiss node actions, hide/restore, collect/uncollect, add a custom concept, link it to an existing concept, inspect constructed pathways, and maximise/restore the collector. Stop the server with Ctrl+C.
 
 ## Commit
 
 ```bash
 git add index.html INCREMENT.md
-git commit -m "UI: unify hover states and focus collection on sources"
-git tag v0.3.3
+git commit -m "UI: hide nodes and introduce collected research pathways"
+git tag v0.3.4
 ```
 
 ## Rollback
 
-Before commit: `git restore index.html INCREMENT.md` (only if both files were tracked and there are no changes you want to keep). After commit: `git revert HEAD`.
+Before commit: `git restore index.html INCREMENT.md` (only if you do not need to preserve uncommitted edits). After commit: `git revert HEAD`.
