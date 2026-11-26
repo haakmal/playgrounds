@@ -32,6 +32,46 @@ def upstream(host, params):
         return json.load(response)
 
 
+# A deliberately conservative philosophical relevance gate. These are Wikipedia
+# category signals, not philosophical truth claims or verified semantic relations.
+# An unclassified article is not automatically admitted to the graph.
+PHILOSOPHY_CATEGORY_TERMS = (
+    "philosoph", "metaphysic", "epistemolog", "ontolog", "ethic",
+    "moral philosoph", "moral theor", "logic", "philosophical",
+    "phenomenolog", "existentialis", "determinism", "free will",
+    "aesthetic", "critical theor", "political theor", "social theor",
+    "feminist theor", "personhood", "consciousness studies",
+    "philosophy of mind", "philosophy of science", "philosophy of technology",
+)
+EXCLUDE_CATEGORY_TERMS = ("disambiguation pages", "articles with", "all articles", "wikipedia", "cs1", "webarchive", "use dmy", "use mdy")
+
+
+def philosophy_categories(categories):
+    names = [c.get("title", "").removeprefix("Category:").casefold() for c in categories]
+    return [name for name in names
+            if not any(skip in name for skip in EXCLUDE_CATEGORY_TERMS)
+            and any(term in name for term in PHILOSOPHY_CATEGORY_TERMS)]
+
+
+def classify_article_titles(titles):
+    """Batch category checks so generic wiki outbound links cannot spread indefinitely."""
+    qualified = {}
+    for pos in range(0, len(titles), 50):
+        batch = titles[pos:pos + 50]
+        data = upstream("en.wikipedia.org", {
+            "action": "query", "prop": "categories", "titles": "|".join(batch),
+            "cllimit": "max", "format": "json", "redirects": "1",
+        })
+        pages = data.get("query", {}).get("pages", {})
+        for page in pages.values():
+            category_hits = philosophy_categories(page.get("categories", []))
+            if category_hits:
+                qualified[page.get("title", "").casefold()] = category_hits[:3]
+        # This is intentionally a strict filter; partial category results are
+        # not used to infer relevance beyond what Wikimedia explicitly returns.
+    return qualified
+
+
 def concept_lookup(term):
     search = upstream("en.wikipedia.org", {
         "action": "query", "list": "search", "srsearch": term,
@@ -39,17 +79,25 @@ def concept_lookup(term):
     })
     hits = search.get("query", {}).get("search", [])
     if not hits:
-        return {"query": term, "matched": False, "links": [], "references": [], "source": "Wikipedia / Wikidata"}
+        return {"query": term, "matched": False, "links": [], "references": [],
+                "source": "Wikipedia / Wikidata", "filter": "philosophy_categories_v1"}
     chosen = next((h for h in hits if h.get("title", "").casefold() == term.casefold()), hits[0])
     title = chosen["title"]
-    # Outgoing encyclopedia links are navigational associations, not philosophical claims.
     page = upstream("en.wikipedia.org", {
-        "action": "query", "prop": "links|info", "titles": title,
-        "plnamespace": "0", "pllimit": "35", "inprop": "url", "format": "json",
+        "action": "query", "prop": "links|info|categories", "titles": title,
+        "plnamespace": "0", "pllimit": "max", "cllimit": "max",
+        "inprop": "url", "format": "json",
     })
     record = next(iter(page.get("query", {}).get("pages", {}).values()), {})
-    outbound = [link["title"] for link in record.get("links", []) if link.get("ns") == 0]
-    outbound = [t for t in outbound if len(t) < 65 and not t.startswith("List of ")][:15]
+    outbound = [item["title"] for item in record.get("links", []) if item.get("ns") == 0]
+    outbound = list(dict.fromkeys(t for t in outbound if len(t) < 75 and not t.startswith("List of ")))
+    # Only known philosophical candidates may enter the graph. General search
+    # terms themselves can still be explored as manually introduced concepts.
+    try:
+        relevance = classify_article_titles(outbound[:150])
+    except Exception:
+        relevance = {}  # Fail closed; never display unfiltered Wikipedia links.
+    related = [t for t in outbound if t.casefold() in relevance and t.casefold() != title.casefold()][:10]
     refs = [{"title": title, "publisher": "Wikipedia", "url": record.get("fullurl", "https://en.wikipedia.org/wiki/" + quote(title.replace(" ", "_")))}]
     wikidata_id = None
     try:
@@ -57,17 +105,18 @@ def concept_lookup(term):
             "action": "wbsearchentities", "search": term, "language": "en",
             "type": "item", "limit": "5", "format": "json",
         }).get("search", [])
-        if entities:
-            exact = next((e for e in entities if e.get("label", "").casefold() == title.casefold()), None)
-            candidate = exact or next((e for e in entities if e.get("label", "").casefold() == term.casefold()), None)
-            if candidate:
-                wikidata_id = candidate["id"]
-                refs.append({"title": candidate.get("label", title), "publisher": "Wikidata", "url": "https://www.wikidata.org/wiki/" + wikidata_id})
+        exact = next((e for e in entities if e.get("label", "").casefold() == title.casefold()), None)
+        candidate = exact or next((e for e in entities if e.get("label", "").casefold() == term.casefold()), None)
+        if candidate:
+            wikidata_id = candidate["id"]
+            refs.append({"title": candidate.get("label", title), "publisher": "Wikidata", "url": "https://www.wikidata.org/wiki/" + wikidata_id})
     except Exception:
-        pass  # Wikipedia remains usable if Wikidata is unavailable.
-    return {"query": term, "matched": True, "title": title, "links": outbound,
+        pass
+    return {"query": term, "matched": True, "title": title, "links": related,
             "references": refs, "wikidata_id": wikidata_id,
-            "source": "Wikipedia outgoing links (unverified conceptual association)"}
+            "filter": "philosophy_categories_v1", "candidates_checked": min(len(outbound), 150),
+            "candidates_accepted": len(related),
+            "source": "Wikipedia articles passing philosophy-category filter (research associations only)"}
 
 
 class Handler(SimpleHTTPRequestHandler):
