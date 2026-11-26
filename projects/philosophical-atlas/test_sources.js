@@ -1,0 +1,35 @@
+'use strict';
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const html = fs.readFileSync('index.html', 'utf8');
+const script = html.split('<script>')[1].split('</script>')[0];
+const logic = script.slice(script.indexOf('const catalog='), script.indexOf('function renderHidden()'));
+const tests = `
+function render() {}
+const root = addNode('autonomy', 0, 0);
+assert.equal(root.origin, 'sample');
+assert.deepEqual(root.sources, ['sample']);
+const introduced = addNode('original thought', 10, 10, 'manual');
+assert.equal(introduced.origin, 'introduced');
+assert.deepEqual(introduced.sources, ['manual']);
+const discovered = addNode('encyclopedia neighbour', 30, 30, 'discovered');
+assert.equal(discovered.origin, 'discovered');
+assert.deepEqual(discovered.sources, ['wikipedia']);
+addNode('autonomy', 0, 0, 'discovered');
+assert.deepEqual(root.sources, ['sample', 'wikipedia']);
+addEdge('autonomy', 'encyclopedia neighbour', false, 'wikipedia');
+assert.equal(isEdgeShown([...edges.values()][0]), true);
+activeSources.delete('wikipedia');
+assert.equal(isShown(discovered), false);
+assert.equal(isShown(root), true);
+assert.equal(isEdgeShown([...edges.values()][0]), false);
+assert.equal(discovered.visible, true);
+activeSources.add('wikipedia');
+assert.equal(isShown(discovered), true);
+catalog.autonomy.wikiLinks = ['agency', 'encyclopedia neighbour'];
+const candidates = catalogTargets('autonomy');
+assert.deepEqual(candidates.find(x => x.id === 'agency').sources, ['sample', 'wikipedia']);
+assert.deepEqual(candidates.find(x => x.id === 'encyclopedia neighbour').sources, ['wikipedia']);
+console.log('Source classification, filtering, provenance and relationship tests passed');`;
+vm.runInNewContext(logic + '\n' + tests, {assert, console});

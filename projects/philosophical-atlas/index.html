@@ -145,6 +145,31 @@
 .node.link-target .label{fill:#176b8c;font-weight:800}
 .node .hover-hint{font-size:9px;fill:#176b8c;stroke:#f8f8f8;stroke-width:3px;paint-order:stroke;pointer-events:none}
 #liveNotice{margin-top:9px;font-size:10px;color:#666;line-height:1.5}
+
+/* Increment 10: source visibility is independent of manual hiding and collection. */
+.source-switch{position:relative;display:flex;align-items:center;border-left:1px solid #e5e5e5}
+.controlpanel .source-trigger{display:flex;align-items:center;gap:5px;padding:0 10px;min-width:86px;white-space:nowrap}
+.source-marks{display:inline-flex;gap:3px;align-items:center}
+.source-mark{display:inline-grid;place-items:center;width:17px;height:17px;border:1px solid #999;border-radius:3px;background:#fff;color:#222;font:700 10px/1 Arial,sans-serif}
+.source-mark[data-mark="manual"]{border-style:dashed}
+.source-mark[data-mark="wikidata"]{font-size:9px}
+.source-trigger:hover .source-mark,.source-trigger:focus-visible .source-mark{background:#222;border-color:#ddd;color:#fff}
+.source-chevron{font-size:10px;color:#777}
+.source-trigger:hover .source-chevron{color:white}
+.source-popover{position:absolute;left:0;bottom:calc(100% + 9px);width:250px;border:1px solid #bbb;background:#fff;padding:11px;z-index:12;box-shadow:none}
+.source-popover[hidden]{display:none}
+.source-popover h3{font-size:10px;letter-spacing:.09em;text-transform:uppercase;margin:0 0 9px}
+.source-option{display:flex;align-items:center;gap:9px;padding:8px 6px;cursor:pointer;font-size:12px;border-top:1px solid #eee}
+.source-option:hover{background:#202020;color:#fff}
+.source-option input{accent-color:#222;cursor:pointer;margin:0 2px 0 0}
+.source-option:hover .source-mark{background:#222;color:#fff;border-color:#fff}
+.source-popover p{font-size:10px;color:#777;line-height:1.5;margin:9px 2px 0}
+.node .origin-mark{font-family:Arial,sans-serif;font-size:8px;font-weight:700;fill:#333;stroke:none;pointer-events:none;user-select:none}
+.node.main .origin-mark,.node.collected .origin-mark{fill:#fff}
+.node.self-added .origin-mark{fill:#333}
+.node .secondary-source{font-size:6px;stroke:#f8f8f8;stroke-width:2px;paint-order:stroke;fill:#222}
+.node.selected .origin-mark{font-weight:800}
+@media(max-width:720px){.source-popover{left:auto;right:0}.source-switch{position:static}.source-popover{bottom:calc(100% + 9px)}}
 </style></head><body><div class="app">
 <main class="canvas" id="canvas" aria-label="Interactive concept graph">
 <svg id="graph" aria-label="Concept nodes and connections"><g id="viewport"><g id="edges"></g><g id="nodes"></g></g></svg>
@@ -155,7 +180,7 @@
 <section class="floating collector collapsed" id="collector" aria-label="Research collection"><header class="floating-header"><h2>Collection <span class="collector-count" id="collectionCount">0 concepts</span></h2><div class="header-actions"><button type="button" class="maximize-btn" id="maximizeCollection" aria-label="Expand collection workspace" title="Expand collection workspace" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg></button><button type="button" class="help-btn" data-help="collector" aria-label="Show collector help" aria-controls="help-collector" aria-expanded="false">?</button><button class="collapse-btn" data-toggle="collector" aria-label="Expand collection panel" aria-expanded="false">+</button></div></header><div class="panel-content" tabindex="-1"><p class="panel-help" id="help-collector" hidden>Collect concepts for deduplicated references and searches. Link two nodes to construct a provisional research pathway. Neither manual links nor search results validate a philosophical claim.</p><div class="collection-summary" id="collectionSummary"></div><div class="sectionhead">Collected concepts</div><div class="chips" id="collectedChips"></div><div class="sectionhead">Known references <span class="source-count" id="sourceCount"></span></div><div class="combinations" id="combinations"></div><section class="pathways-block" aria-label="Constructed pathways"><div class="sectionhead">Constructed pathways <span class="source-count" id="pathCount">0</span></div><div class="pathways-intro">Provisional links you have made between concepts. These are research directions, not established philosophical claims.</div><div id="constructedPaths" class="constructed-paths"></div></section><div class="sectionhead">Search points</div><div class="search-points" id="searchPoints"></div><div class="actionrow"><button class="quiet" id="clearCollection">Clear collection</button></div></div></section>
 </aside><div class="modal-shade" id="modalShade" hidden></div>
 <section class="floating budgetpanel collapsed" id="budget" aria-label="Usage and data"><header class="floating-header"><h2>Data allowance · $0.00</h2><div class="header-actions"><button type="button" class="help-btn" data-help="budget" aria-label="Show budget help" aria-controls="help-budget" aria-expanded="false">?</button><button class="collapse-btn" data-toggle="budget" aria-label="Expand usage panel" aria-expanded="false">+</button></div></header><div class="panel-content"><div class="budgetrow"><strong id="actualCost">$0.00 paid</strong><span id="lookupBudget">Wikimedia only</span></div><div class="meter"><div style="width:0%"></div></div><p class="panel-help" id="help-budget" hidden>Only free Wikimedia endpoints are enabled. OpenAlex is disabled. The local daily request limit is a courtesy limit, not a dollar charge.</p><div class="sectionhead">Provenance</div><p class="small" id="sourceMode">Sample concepts and live encyclopedia links. Outgoing links are not established philosophical relationships.</p></div></section>
-<nav class="floating controlpanel" aria-label="Canvas controls"><button id="zoomIn" data-tip="Zoom in" title="Zoom in" aria-label="Zoom in">+</button><button id="zoomOut" data-tip="Zoom out" title="Zoom out" aria-label="Zoom out">−</button><button id="fit" data-tip="Fit graph to viewport" title="Fit graph" aria-label="Fit graph">⌗</button><button id="reset" data-tip="Reset exploration" title="Reset exploration">↺</button><button id="export" data-tip="Export research JSON" title="Export research JSON">↓</button></nav>
+<nav class="floating controlpanel" aria-label="Canvas controls"><button id="zoomIn" data-tip="Zoom in" title="Zoom in" aria-label="Zoom in">+</button><button id="zoomOut" data-tip="Zoom out" title="Zoom out" aria-label="Zoom out">−</button><button id="fit" data-tip="Fit graph to viewport" title="Fit graph" aria-label="Fit graph">⌗</button><button id="reset" data-tip="Reset exploration" title="Reset exploration">↺</button><button id="export" data-tip="Export research JSON" title="Export research JSON">↓</button><div class="source-switch" id="sourceSwitch"><button type="button" class="source-trigger" id="sourceTrigger" aria-haspopup="true" aria-controls="sourcePopover" aria-expanded="false" title="Toggle visible graph sources" aria-label="Graph sources"><span class="source-marks" id="sourceMarks"></span><span class="source-chevron" aria-hidden="true">▴</span></button><div class="source-popover" id="sourcePopover" hidden><h3>Visible sources</h3><div id="sourceOptions"></div><p>Filter the graph without removing nodes, research links or collected concepts. A concept may appear in more than one source.</p></div></div></nav>
 <div id="counter" class="statusline" aria-live="polite"></div>
 </div>
 <script>
@@ -177,12 +202,16 @@ const catalog={
  surveillance:{desc:'Monitoring, observation and its implications for freedom, privacy and power.',links:['autonomy','technology','ethics'],refs:[['Privacy','Stanford Encyclopedia of Philosophy','https://plato.stanford.edu/entries/privacy/']]},
  'speculative design':{desc:'A design practice using hypothetical and critical propositions to explore possible futures and present conditions.',links:['technology','ethics','artificial intelligence'],refs:[['Speculative design','Wikipedia','https://en.wikipedia.org/wiki/Speculative_design']]}
 };
-const nodes=new Map(), edges=new Map();let selected='autonomy',scale=1,tx=0,ty=0,drag=null,pan=null;const collected=new Set();const visitHistory=[];let menuOpen=false,linkDraft=null,unlinkDraft=null;const requested=new Set(),loading=new Set();
+const seedTerms=new Set(Object.keys(catalog));for(const item of Object.values(catalog))item.sampleLinks=(item.links||[]).slice();
+const nodes=new Map(), edges=new Map();let selected='autonomy',scale=1,tx=0,ty=0,drag=null,pan=null;const collected=new Set();const visitHistory=[];let menuOpen=false,linkDraft=null,unlinkDraft=null;const requested=new Set(),loading=new Set();const activeSources=new Set(['sample','wikipedia','wikidata','manual']);
+const sourceLabels={sample:'Sample data',wikipedia:'Wikipedia',wikidata:'Wikidata',manual:'Introduced'};const sourceGlyph={sample:'S',wikipedia:'W',wikidata:'D',manual:'+'};
 const $=s=>document.querySelector(s), svgNS='http://www.w3.org/2000/svg';const mk=(tag,attrs,txt)=>{let e=document.createElementNS(svgNS,tag);for(const[k,v]of Object.entries(attrs||{}))e.setAttribute(k,v);if(txt!==undefined)e.textContent=txt;return e};
 const escapeHtml=s=>s.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));const label=s=>s.charAt(0).toUpperCase()+s.slice(1);const key=(a,b)=>[a,b].sort().join('|');
-function addNode(id,x,y){id=id.toLowerCase().trim();if(nodes.has(id))return nodes.get(id);const n={id,x,y,expanded:false,visible:true,origin:catalog[id]?'catalog':'user'};nodes.set(id,n);return n}
-function addEdge(a,b,user=false){if(a===b)return;const k=key(a,b);if(!edges.has(k))edges.set(k,{a,b,user});}
-function catalogTargets(id){return (catalog[id]?.links||[]).filter(t=>t!==id).slice(0,7)}
+function addNode(id,x,y,kind){id=id.toLowerCase().trim();const src=kind==='discovered'?'wikipedia':kind==='manual'?'manual':seedTerms.has(id)?'sample':'manual';if(nodes.has(id)){const n=nodes.get(id);if(kind==='discovered'&&!n.sources.includes('wikipedia'))n.sources.push('wikipedia');return n}const n={id,x,y,expanded:false,visible:true,origin:kind==='manual'?'introduced':kind==='discovered'?'discovered':seedTerms.has(id)?'sample':'introduced',sources:[src]};nodes.set(id,n);return n}
+function addEdge(a,b,user=false,source='sample'){if(a===b)return;const k=key(a,b);if(!edges.has(k))edges.set(k,{a,b,user,sources:[user?'manual':source]});else {const e=edges.get(k);const s=user?'manual':source;if(!e.sources.includes(s))e.sources.push(s);if(user)e.user=true}}
+function isShown(n){return Boolean(n?.visible&&n.sources.some(s=>activeSources.has(s)))}
+function isEdgeShown(e){return isShown(nodes.get(e.a))&&isShown(nodes.get(e.b))&&(e.sources||[e.user?'manual':'sample']).some(s=>activeSources.has(s))}
+function catalogTargets(id){const c=catalog[id];if(!c)return[];const targets=new Map();for(const [source,links] of [['sample',c.sampleLinks||[]],['wikipedia',c.wikiLinks||[]]]){if(!activeSources.has(source))continue;for(const target of links){if(target===id)continue;if(!targets.has(target))targets.set(target,{id:target,sources:[]});const entry=targets.get(target);if(!entry.sources.includes(source))entry.sources.push(source)}}return [...targets.values()].slice(0,9)}
 async function refreshUsage(){try{const r=await fetch('/api/status');if(!r.ok)return;const d=await r.json();$('#lookupBudget').textContent=`${d.lookups_today}/${d.daily_lookup_limit} lookups today`;$('#actualCost').textContent='$0.00 paid';$('#sourceMode').textContent='Live Wikipedia/Wikidata references, plus sample associations. OpenAlex disabled; encyclopedia links are not philosophical claims.'}catch{}}
 async function lookupConcept(id,autoExpand=false){
  if(requested.has(id)||loading.has(id))return;
@@ -196,20 +225,20 @@ async function lookupConcept(id,autoExpand=false){
    const existing=(old?.links||[]);
    const refs=(old?.refs||[]).slice();
    for(const ref of d.references||[]){if(!refs.some(x=>x[2]===ref.url))refs.push([ref.title,ref.publisher,ref.url])}
-   catalog[id]={desc:old?.desc||`Related article: ${d.title}. Suggestions are outgoing encyclopedia links, not validated philosophical relationships.`,links:[...new Set([...liveLinks,...existing])].slice(0,15),refs,provenance:'Wikipedia article links'};
-   const node=nodes.get(id);if(node){node.origin='catalog';if(autoExpand){node.expanded=false;expand(id)}}
+   catalog[id]={desc:old?.desc||`Related article: ${d.title}. Suggestions are outgoing encyclopedia links, not validated philosophical relationships.`,links:[...new Set([...liveLinks,...existing])].slice(0,15),sampleLinks:old?.sampleLinks||[],wikiLinks:liveLinks,refs,provenance:'Wikipedia article links'};
+   const node=nodes.get(id);if(node){if(!node.sources.includes('wikipedia'))node.sources.push('wikipedia');if(d.wikidata_id&&!node.sources.includes('wikidata'))node.sources.push('wikidata');node.wikidataId=d.wikidata_id||null;if(autoExpand){node.expanded=false;expand(id)}}
    $('#liveNotice').textContent=`${d.cached?'Cached':'Live'} references found for ${label(id)}. Connections represent encyclopedia navigation.`;
   }else $('#liveNotice').textContent=`No encyclopedia article match for ${label(id)}. You can still collect and link it manually.`;
   render();details();renderCollection();
  }catch(e){$('#liveNotice').textContent=e.message+' Sample concepts remain available.'}
  finally{loading.delete(id);refreshUsage()}
 }
-function availableToExpand(id){return catalogTargets(id).some(t=>!nodes.has(t)||!nodes.get(t).visible)}
-function availableToCollapse(id){return catalogTargets(id).some(t=>nodes.get(t)?.visible)}
+function availableToExpand(id){return catalogTargets(id).some(t=>!nodes.has(t.id)||!nodes.get(t.id).visible)}
+function availableToCollapse(id){return catalogTargets(id).some(t=>isShown(nodes.get(t.id)))}
 function userLinksFor(id){return [...edges.values()].filter(e=>e.user&&(e.a===id||e.b===id))}
 function unlink(a,b){const k=key(a,b),e=edges.get(k);if(!e?.user)return false;edges.delete(k);unlinkDraft=null;render();details();renderCollection();return true}
-function expand(id){const node=nodes.get(id);if(!node)return;const targets=catalogTargets(id);node.expanded=true;targets.forEach((t,i)=>{if(!nodes.has(t)){const theta=(-Math.PI*.75)+(Math.PI*1.5)*(i/Math.max(1,targets.length-1));const r=190+((i%2)*25);addNode(t,node.x+Math.cos(theta)*r,node.y+Math.sin(theta)*r)}const target=nodes.get(t);target.visible=true;target.hiddenByUser=false;addEdge(id,t)});render()}
-function collapse(id){const n=nodes.get(id);if(!n)return;n.expanded=false;const adjacent=catalogTargets(id);for(const other of adjacent){if(other===selected||collected.has(other))continue;const otherNode=nodes.get(other);if(!otherNode?.visible)continue;const hasOthers=[...edges.values()].some(e=>{if(e.a!==other&&e.b!==other)return false;const partner=e.a===other?e.b:e.a;return partner!==id&&nodes.get(partner)?.visible});if(!hasOthers)otherNode.visible=false}render()}
+function expand(id){const node=nodes.get(id);if(!node)return;const targets=catalogTargets(id);node.expanded=true;targets.forEach(({id:t,sources},i)=>{if(!nodes.has(t)){const theta=(-Math.PI*.75)+(Math.PI*1.5)*(i/Math.max(1,targets.length-1));const r=190+((i%2)*25);addNode(t,node.x+Math.cos(theta)*r,node.y+Math.sin(theta)*r,sources.includes('wikipedia')?'discovered':undefined)}else if(sources.includes('wikipedia'))addNode(t,0,0,'discovered');const target=nodes.get(t);target.visible=true;target.hiddenByUser=false;for(const source of sources)addEdge(id,t,false,source)});render()}
+function collapse(id){const n=nodes.get(id);if(!n)return;n.expanded=false;const adjacent=catalogTargets(id);for(const item of adjacent){const other=item.id;if(other===selected||collected.has(other))continue;const otherNode=nodes.get(other);if(!otherNode?.visible)continue;const hasOthers=[...edges.values()].some(e=>{if(e.a!==other&&e.b!==other)return false;const partner=e.a===other?e.b:e.a;return partner!==id&&isShown(nodes.get(partner))});if(!hasOthers)otherNode.visible=false}render()}
 function choose(id,remember=true){if(unlinkDraft){if(unlinkDraft!==id)unlink(unlinkDraft,id);unlinkDraft=null}else if(linkDraft&&linkDraft!==id){addEdge(linkDraft,id,true);linkDraft=null;renderCollection()}else if(linkDraft===id){linkDraft=null}if(remember&&selected!==id)visitHistory.push(selected);selected=id;nodes.get(id).visible=true;menuOpen=true;render();details()}
 function returnToPrevious(){while(visitHistory.length){const last=visitHistory.pop();if(nodes.has(last)){choose(last,false);centerOn(last);return}}}
 function hideNode(id){const n=nodes.get(id);if(!n)return;n.visible=false;n.hiddenByUser=true;menuOpen=false;if(linkDraft===id)linkDraft=null;if(unlinkDraft===id)unlinkDraft=null;render();renderCollection();details()}
@@ -251,25 +280,28 @@ function transform(){ $('#viewport').setAttribute('transform',`translate(${tx} $
 function render(){
  renderHidden();const ns=$('#nodes'),es=$('#edges');ns.replaceChildren();es.replaceChildren();
  for(const e of edges.values()){
-  const a=nodes.get(e.a),b=nodes.get(e.b);if(!a?.visible||!b?.visible)continue;
+  const a=nodes.get(e.a),b=nodes.get(e.b);if(!isEdgeShown(e))continue;
   const path=mk('path',{d:`M ${a.x} ${a.y} L ${b.x} ${b.y}`,class:`edge ${e.user?'user':''}`});
-  path.append(mk('title',{},e.user?'User-created connection (click to inspect or unlink)':'Illustrative suggested association'));
+  path.append(mk('title',{},e.user?'User-created connection (click to inspect or unlink)':`Sources: ${(e.sources||[]).map(s=>sourceLabels[s]).join(', ')}. Navigation association, not philosophical validation.`));
   path.addEventListener('click',()=>{
    const info=$('#detail');info.innerHTML=`<div class="sectionhead">Connection</div><h3>${escapeHtml(label(e.a))} ↔ ${escapeHtml(label(e.b))}</h3><p class="small">${e.user?'User-created research relationship.':'Suggested association from demonstration data.'} No philosophical claim is implied by the connection itself.</p><div class="actionrow">${e.user?'<button class="quiet" id="unlinkEdge">Unlink concepts</button>':''}<button class="quiet" id="backDetail">Back to selected concept</button></div>`;
    $('#backDetail').onclick=details;if(e.user)$('#unlinkEdge').onclick=()=>unlink(e.a,e.b);showPanel('right')
   });es.append(path)
  }
  for(const n of nodes.values()){
-  if(!n.visible)continue;
-  const group=mk('g',{class:`node ${n.id==='autonomy'?'main':''} ${n.id===selected?'selected':''} ${collected.has(n.id)?'collected':''} ${n.origin==='user'?'self-added':''} ${linkDraft===n.id?'linking':''}` ,transform:`translate(${n.x} ${n.y})`,'data-id':n.id});
-  if(n.origin==='user')group.append(mk('rect',{class:'body',x:-7,y:-7,width:14,height:14,rx:2}));else group.append(mk('circle',{class:'body',r:n.id===selected?9:7}));
-  if(n.id===selected){if(n.origin==='user')group.append(mk('rect',{class:'halo',x:-13,y:-13,width:26,height:26,rx:4}));else group.append(mk('circle',{class:'halo',r:13}))}
-  group.append(mk('text',{class:'label','text-anchor':'middle',y:24},label(n.id)));
+  if(!isShown(n))continue;
+  const group=mk('g',{class:`node ${n.id==='autonomy'?'main':''} ${n.id===selected?'selected':''} ${collected.has(n.id)?'collected':''} ${n.origin==='introduced'?'self-added':''} ${linkDraft===n.id?'linking':''}` ,transform:`translate(${n.x} ${n.y})`,'data-id':n.id});
+  if(n.origin==='introduced')group.append(mk('rect',{class:'body',x:-9,y:-9,width:18,height:18,rx:2}));else group.append(mk('circle',{class:'body',r:9}));
+  if(n.id===selected){if(n.origin==='introduced')group.append(mk('rect',{class:'halo',x:-15,y:-15,width:30,height:30,rx:4}));else group.append(mk('circle',{class:'halo',r:15}))}
+  const priority=n.origin==='introduced'?'manual':n.sources.includes('wikipedia')?'wikipedia':n.sources.includes('wikidata')?'wikidata':'sample';
+  group.append(mk('text',{class:'origin-mark','text-anchor':'middle','dominant-baseline':'central',y:0},sourceGlyph[priority]));
+  group.append(mk('title',{},`${label(n.id)} · ${n.sources.map(x=>sourceLabels[x]).join(' + ')}`));
+  group.append(mk('text',{class:'label','text-anchor':'middle',y:26},label(n.id)));
   group.addEventListener('pointerenter',()=>{group.classList.add('hovered');if(linkDraft&&linkDraft!==n.id||unlinkDraft&&unlinkDraft!==n.id)group.classList.add('link-target');if(linkDraft||unlinkDraft)group.append(mk('text',{class:'hover-hint','text-anchor':'middle',y:-21},linkDraft?'Link here':'Unlink here'))});
   group.addEventListener('pointerleave',()=>{group.classList.remove('hovered','link-target');group.querySelectorAll('.hover-hint').forEach(x=>x.remove())});
   if(n.id===selected&&menuOpen){
    const actions=[];
-   if(n.origin==='catalog'){
+   if(catalogTargets(n.id).length){
     if(availableToExpand(n.id))actions.push({kind:'explore',symbol:'+',caption:'Explore',run:()=>{expand(n.id);void lookupConcept(n.id,true);details()}});
     if(availableToCollapse(n.id))actions.push({kind:'explore',symbol:'−',caption:'Collapse',run:()=>{collapse(n.id);details()}});
    }else {actions.push({kind:'explore',symbol:'+',caption:'Discover',run:()=>{void lookupConcept(n.id,true)}});actions.push({kind:'explore',symbol:'+',caption:'Link',run:()=>{linkDraft=n.id;unlinkDraft=null;menuOpen=false;render();details()}})}
@@ -296,22 +328,34 @@ function render(){
   group.addEventListener('pointerdown',ev=>{if(ev.target.closest('.node-action')||ev.button!==0)return;ev.stopPropagation();drag={id:n.id,startX:ev.clientX,startY:ev.clientY,origX:n.x,origY:n.y,moved:false};group.setPointerCapture(ev.pointerId)});
   group.addEventListener('pointermove',ev=>{if(!drag||drag.id!==n.id)return;const dx=(ev.clientX-drag.startX)/scale,dy=(ev.clientY-drag.startY)/scale;if(Math.abs(dx)+Math.abs(dy)>2)drag.moved=true;n.x=drag.origX+dx;n.y=drag.origY+dy;renderPositions()});
   group.addEventListener('pointerup',ev=>{if(ev.target.closest('.node-action'))return;const was=drag?.moved;drag=null;if(!was)chooseNode(n.id)});
-  group.addEventListener('dblclick',ev=>{ev.stopPropagation();if(n.origin==='catalog'&&availableToExpand(n.id))expand(n.id);choose(n.id)});
+  group.addEventListener('dblclick',ev=>{ev.stopPropagation();if(catalogTargets(n.id).length&&availableToExpand(n.id))expand(n.id);choose(n.id)});
   ns.append(group)
  }
- transform();$('#counter').textContent=`${[...nodes.values()].filter(n=>n.visible).length} concepts · ${[...edges.values()].filter(e=>nodes.get(e.a)?.visible&&nodes.get(e.b)?.visible).length} relationships`;
+ transform();$('#counter').textContent=`${[...nodes.values()].filter(isShown).length} concepts · ${[...edges.values()].filter(isEdgeShown).length} relationships`;
 }
-function renderPositions(){for(const e of $('#edges').children){const i=[...$('#edges').children].indexOf(e),r=[...edges.values()].filter(edge=>nodes.get(edge.a)?.visible&&nodes.get(edge.b)?.visible)[i];if(r){const a=nodes.get(r.a),b=nodes.get(r.b);e.setAttribute('d',`M ${a.x} ${a.y} L ${b.x} ${b.y}`)}}for(const g of $('#nodes').children){const n=nodes.get(g.dataset.id);g.setAttribute('transform',`translate(${n.x} ${n.y})`)}}
-function details(){const d=catalog[selected],refs=d?.refs||[],n=nodes.get(selected);$('#detail').innerHTML=`<span class="tag">${d?'Indexed concept':'Research keyword'}</span><h3>${escapeHtml(label(selected))}</h3><p class="small">${d?.desc||'User-introduced concept. Collect it for searches, or choose Link on the node then select another node to create a provisional pathway.'}</p>${linkDraft?`<p class="small draft-note">Linking from <strong>${escapeHtml(label(linkDraft))}</strong> — select another node to connect, or press Escape to cancel.</p>`:''}${unlinkDraft?`<p class="small draft-note">Unlinking <strong>${escapeHtml(label(unlinkDraft))}</strong> — select a connected node to unlink, or press Escape to cancel.</p>`:''}<div class="divider"></div><div class="sectionhead">Reference pathways</div>${refs.length?refs.map(r=>`<div class="ref"><a target="_blank" rel="noopener noreferrer" href="${r[2]}">${escapeHtml(r[0])} ↗</a><div class="meta">${escapeHtml(r[1])} · External reference</div></div>`).join(''):'<p class="empty">No reference assigned in the sample dataset.</p>'}`}
+function renderPositions(){for(const e of $('#edges').children){const i=[...$('#edges').children].indexOf(e),r=[...edges.values()].filter(isEdgeShown)[i];if(r){const a=nodes.get(r.a),b=nodes.get(r.b);e.setAttribute('d',`M ${a.x} ${a.y} L ${b.x} ${b.y}`)}}for(const g of $('#nodes').children){const n=nodes.get(g.dataset.id);g.setAttribute('transform',`translate(${n.x} ${n.y})`)}}
+function details(){const d=catalog[selected],refs=d?.refs||[],n=nodes.get(selected);$('#detail').innerHTML=`<span class="tag">${n?.origin==='introduced'?'Introduced':n?.sources.includes('wikipedia')?'Encyclopedia discovery':'Sample concept'}</span><p class="small">Sources: ${escapeHtml((n?.sources||[]).map(x=>sourceLabels[x]).join(', '))}</p><h3>${escapeHtml(label(selected))}</h3><p class="small">${d?.desc||'Research keyword. Collect it for searches, or choose Link on the node then select another node to create a provisional pathway.'}</p>${linkDraft?`<p class="small draft-note">Linking from <strong>${escapeHtml(label(linkDraft))}</strong> — select another node to connect, or press Escape to cancel.</p>`:''}${unlinkDraft?`<p class="small draft-note">Unlinking <strong>${escapeHtml(label(unlinkDraft))}</strong> — select a connected node to unlink, or press Escape to cancel.</p>`:''}<div class="divider"></div><div class="sectionhead">Reference pathways</div>${refs.length?refs.map(r=>`<div class="ref"><a target="_blank" rel="noopener noreferrer" href="${r[2]}">${escapeHtml(r[0])} ↗</a><div class="meta">${escapeHtml(r[1])} · External reference</div></div>`).join(''):'<p class="empty">No reference assigned in the sample dataset.</p>'}`}
 function chooseNode(id){choose(id)}
 
 function start(id){nodes.clear();edges.clear();selected=id;menuOpen=false;linkDraft=null;visitHistory.length=0;renderCollection();const n=addNode(id,0,0);n.visible=true;tx=$('#canvas').clientWidth/2;ty=$('#canvas').clientHeight/2;scale=1;expand(id);choose(id);menuOpen=false;render();fit();void lookupConcept(id,true)}
-function addSearch(q){const id=q.toLowerCase().trim().replace(/\s+/g,' ');if(!id)return;if(!nodes.has(id)){const base=nodes.get(selected)||{x:0,y:0};addNode(id,base.x+200,base.y+100)}nodes.get(id).visible=true;chooseNode(id);centerOn(id);void lookupConcept(id,true)}
+function addSearch(q){const id=q.toLowerCase().trim().replace(/\s+/g,' ');if(!id)return;if(!nodes.has(id)){const base=nodes.get(selected)||{x:0,y:0};addNode(id,base.x+200,base.y+100,'manual')}nodes.get(id).visible=true;chooseNode(id);centerOn(id);void lookupConcept(id,true)}
 function centerOn(id){const n=nodes.get(id);tx=$('#canvas').clientWidth/2-n.x*scale;ty=$('#canvas').clientHeight/2-n.y*scale;transform()}
-function fit(){const all=[...nodes.values()].filter(n=>n.visible);if(!all.length)return;const xs=all.map(n=>n.x),ys=all.map(n=>n.y),w=Math.max(...xs)-Math.min(...xs)+210,h=Math.max(...ys)-Math.min(...ys)+130;scale=Math.max(.35,Math.min(1.2,Math.min(($('#canvas').clientWidth-80)/w,($('#canvas').clientHeight-90)/h)));tx=$('#canvas').clientWidth/2-(Math.max(...xs)+Math.min(...xs))/2*scale;ty=$('#canvas').clientHeight/2-(Math.max(...ys)+Math.min(...ys))/2*scale;transform()}
+function fit(){const all=[...nodes.values()].filter(isShown);if(!all.length)return;const xs=all.map(n=>n.x),ys=all.map(n=>n.y),w=Math.max(...xs)-Math.min(...xs)+210,h=Math.max(...ys)-Math.min(...ys)+130;scale=Math.max(.35,Math.min(1.2,Math.min(($('#canvas').clientWidth-80)/w,($('#canvas').clientHeight-90)/h)));tx=$('#canvas').clientWidth/2-(Math.max(...xs)+Math.min(...xs))/2*scale;ty=$('#canvas').clientHeight/2-(Math.max(...ys)+Math.min(...ys))/2*scale;transform()}
 $('#suggestions').innerHTML=['autonomy','feminist philosophy','surveillance','artificial intelligence','speculative design'].map(c=>`<button class="navitem" data-concept="${c}"><span>${label(c)}</span><span class="count">↗</span></button>`).join('');document.querySelectorAll('[data-concept]').forEach(b=>b.onclick=()=>{start(b.dataset.concept);void 0});$('#searchForm').onsubmit=e=>{e.preventDefault();addSearch($('#query').value);$('#query').value='';void 0};
 $('#canvas').addEventListener('pointerdown',ev=>{if(ev.target.closest('.node')||ev.target.closest('button'))return;if(menuOpen){menuOpen=false;render()}pan={x:ev.clientX,y:ev.clientY,tx,ty};$('#canvas').classList.add('dragging');$('#canvas').setPointerCapture(ev.pointerId)});$('#canvas').addEventListener('pointermove',ev=>{if(!pan)return;tx=pan.tx+ev.clientX-pan.x;ty=pan.ty+ev.clientY-pan.y;transform()});$('#canvas').addEventListener('pointerup',()=>{pan=null;$('#canvas').classList.remove('dragging')});$('#canvas').addEventListener('wheel',ev=>{ev.preventDefault();const r=$('#canvas').getBoundingClientRect(),px=ev.clientX-r.left,py=ev.clientY-r.top;const next=Math.max(.25,Math.min(2.5,scale*(ev.deltaY<0?1.09:.91)));tx=px-(px-tx)*(next/scale);ty=py-(py-ty)*(next/scale);scale=next;transform()},{passive:false});$('#zoomIn').onclick=()=>{scale=Math.min(2.5,scale*1.2);transform()};$('#zoomOut').onclick=()=>{scale=Math.max(.25,scale/1.2);transform()};$('#fit').onclick=fit;$('#reset').onclick=()=>start('autonomy');
-$('#export').onclick=()=>{const payload={format:'atlas-demo-v2',nodes:[...nodes.values()],edges:[...edges.values()],collection:[...collected],selection:selected,created:new Date().toISOString()};const a=document.createElement('a'),blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});a.href=URL.createObjectURL(blob);a.download='atlas-exploration.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('#export').onclick=()=>{const payload={format:'atlas-demo-v3',activeSources:[...activeSources],nodes:[...nodes.values()],edges:[...edges.values()],collection:[...collected],selection:selected,created:new Date().toISOString()};const a=document.createElement('a'),blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});a.href=URL.createObjectURL(blob);a.download='atlas-exploration.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+function renderSourceSelector(){
+ const entries=Object.entries(sourceLabels);
+ $('#sourceMarks').innerHTML=entries.filter(([k])=>activeSources.has(k)).map(([k])=>`<span class="source-mark" data-mark="${k}" title="${sourceLabels[k]}">${sourceGlyph[k]}</span>`).join('')||'<span style="font-size:10px">None</span>';
+ $('#sourceOptions').innerHTML=entries.map(([k,v])=>`<label class="source-option"><input type="checkbox" value="${k}" ${activeSources.has(k)?'checked':''}><span class="source-mark" data-mark="${k}">${sourceGlyph[k]}</span><span>${v}</span></label>`).join('');
+ $('#sourceOptions').querySelectorAll('input').forEach(input=>input.addEventListener('change',()=>{if(input.checked)activeSources.add(input.value);else activeSources.delete(input.value);renderSourceSelector();render();details()}));
+ $('#sourceTrigger').setAttribute('aria-label',`Graph sources: ${[...activeSources].map(s=>sourceLabels[s]).join(', ')||'none'}; toggle source visibility`);
+}
+function closeSourceSelector(){const p=$('#sourcePopover');p.hidden=true;$('#sourceTrigger').setAttribute('aria-expanded','false')}
+$('#sourceTrigger').addEventListener('click',()=>{const popover=$('#sourcePopover');popover.hidden=!popover.hidden;$('#sourceTrigger').setAttribute('aria-expanded',String(!popover.hidden))});
+document.addEventListener('pointerdown',ev=>{if(!ev.target.closest('#sourceSwitch'))closeSourceSelector()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeSourceSelector()});
+renderSourceSelector();
 function collapseAllowance(){const panel=$('#budget');if(!panel||panel.classList.contains('collapsed'))return;panel.classList.add('collapsed');const toggle=panel.querySelector('[data-toggle]');if(toggle){toggle.textContent='+';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Expand budget panel')}panel.querySelector('.floating-header')?.setAttribute('aria-expanded','false')}
 function showPanel(id){if(id==='collector')collapseAllowance();const panel=document.getElementById(id);panel.classList.remove('collapsed');panel.querySelector('.floating-header')?.setAttribute('aria-expanded','true');const b=panel.querySelector('[data-toggle]');if(b){b.textContent='−';b.setAttribute('aria-expanded','true');b.setAttribute('aria-label',`Collapse ${id} panel`)}}
 function togglePanel(id){if(id==='collector'&&document.getElementById(id).classList.contains('collapsed'))collapseAllowance();const panel=document.getElementById(id);if(panel.id==='collector'&&panel.classList.contains('maximized'))setCollectionMaximized(false);const closed=panel.classList.toggle('collapsed');const button=panel.querySelector('[data-toggle]');if(button){button.textContent=closed?'+':'−';button.setAttribute('aria-expanded',String(!closed));button.setAttribute('aria-label',`${closed?'Expand':'Collapse'} ${id} panel`)}const header=panel.querySelector('.floating-header');if(header)header.setAttribute('aria-expanded',String(!closed))}
