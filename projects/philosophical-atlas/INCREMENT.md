@@ -1,35 +1,68 @@
-# Philosophical Atlas — Increment 08
+# Philosophical Atlas — Data Integration 01 / Increment 09
 
-Requires baseline and Increments 01–07. This is an overlay patch, not a fresh install.
+## Contents
 
-## Changes
-- Collapsed Discover header shows `N hidden` when any concepts are hidden; the header status disappears when expanded.
-- Concept/Reference panel dims and becomes non-interactive while the Collector is maximised.
-- Maximised Collector elevates Constructed Pathways directly beneath the summary tiles with a larger, card-based layout.
-- Google Scholar added as a collection-wide search destination and for each user-constructed pathway.
-- No APIs, external dependencies or billing functionality added. External search destinations open in new tabs.
+- `index.html`: preserves the established canvas and collection, adds node hover/target indicators and async live discovery.
+- `server.py`: Python standard-library local server, forwarding read-only lookups to Wikipedia and optionally Wikidata.
+- `test_server.py`: offline tests using mocked API responses. No internet needed.
 
-## Apply and test
-```sh
+## Design intent
+
+Searches and starting-point concepts can obtain live Wikipedia links and associated concepts. Clicking an unknown concept and choosing **Discover** looks it up. An outbound Wikipedia link only demonstrates article navigation and must not be interpreted as a valid philosophical assertion. Existing hand-curated demonstration concepts remain as a fallback if the network is unavailable.
+
+- On ordinary node hover, the node outline and label highlight.
+- During Link / Unlink selection, hovering over a potential target produces a stronger highlight and contextual hint.
+- Live results are shown in the existing inspector and collector reference list.
+- Known SEP references from the existing demonstration catalogue remain available, but the server does **not** scrape SEP.
+
+## API / zero-spend policy
+
+- **No OpenAlex integration or key in this increment**; OpenAlex is deliberately disabled until a separate server-enforced daily credit policy is implemented and tested.
+- Wikimedia read-only endpoints do not incur OpenAlex charges. `server.py` enforces a conservative local limit of **120 concept lookups per UTC day** and holds up to 250 concept results in memory.
+- The local lookup counter is not a monetary budget and resets if the server is restarted. This is suitable for local evaluation, not a production security control.
+- The server binds to **127.0.0.1** only. Do not expose it publicly without adding authentication, persistent limits, and upstream request controls.
+- The browser must use `python3 server.py`, **not** `python3 -m http.server`, to enable the live API endpoints.
+
+## Install
+
+From the Git project root (after Increments 01–08):
+
+```bash
 cd ~/Projects/philosophical-atlas
 git status --short
-tar -tzf ~/Downloads/philosophical-atlas-increment-08.tar.gz
-tar -xzf ~/Downloads/philosophical-atlas-increment-08.tar.gz
+tar -tzf ~/Downloads/philosophical-atlas-increment-09.tar.gz
+tar -xzf ~/Downloads/philosophical-atlas-increment-09.tar.gz
+python3 -m unittest -v test_server.py
 git diff --check
-python3 -m http.server 8000
+python3 server.py
 ```
 
-Check in your browser:
-1. Hide two nodes and collapse Discover: its title reports `2 hidden` (updated count); expand it to restore a node.
-2. Maximise Collector: Concept/Reference should visually dim and no longer receive pointer events.
-3. Create a link between two nodes (and collect at least one endpoint), then maximise Collector: Constructed Pathways appears prominently after the summary tiles.
-4. Collect keywords and open Google Scholar in Search Points; check constructed pathway Scholar links.
-5. Restore the Collector from maximised view and confirm the inspector works again.
+Visit `http://localhost:8000`.
 
-Stop the server with Ctrl+C. Commit:
-```sh
-git add index.html INCREMENT.md
-git commit -m "UI: clarify hidden status and prioritize constructed pathways"
-git tag v0.3.6
+## Functional checks
+
+1. Hover over a normal node: see a distinct outline and bold label.
+2. Start **Link** from a user-added node: hovering another node displays target feedback; clicking it creates a dashed connection.
+3. Search a keyword absent from the demonstration catalogue. A successful live lookup changes it into an indexed node and enables outgoing article-link exploration.
+4. Collect the new concept. Wikipedia/Wikidata references appear once in the collector.
+5. Disconnect internet or use a nonexistent keyword: the canvas remains usable and the inspector explains the missing lookup.
+6. Open Data allowance to view Wikimedia lookup counts. The display must say `$0.00 paid`.
+7. Test hiding, restoring, unlinking, export, panel collapse and expanded collection as regression checks.
+
+External API requests could not be exercised in this build environment; these checks should be performed on your machine.
+
+## Commit
+
+```bash
+git add index.html server.py test_server.py INCREMENT.md
+git commit -m "Data: integrate Wikimedia discovery and node hover feedback"
+git tag v0.4.0
 ```
-Rollback the committed increment with `git revert HEAD`, or before committing with `git restore index.html INCREMENT.md` (only if you have no unrelated edits in these files).
+
+## Roll back
+
+```bash
+git revert HEAD
+```
+
+If the new local server fails, run `python3 -m http.server 8000` for **offline sample mode only** (live lookups will return 404). To change the listening port, run `ATLAS_PORT=8001 python3 server.py`.

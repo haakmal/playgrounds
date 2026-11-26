@@ -136,16 +136,25 @@
 .right-rail>.collector.maximized .constructed-paths .source-item{border:1px solid #dedede;background:#fafafa;padding:14px;line-height:1.55}
 .right-rail>.collector.maximized .constructed-paths .source-item a{font-size:11px;margin-top:8px}
 @media(max-width:720px){.right-rail>.collector.maximized .pathways-block{padding:14px;margin-bottom:18px}.right-rail>.collector.maximized .constructed-paths{grid-template-columns:1fr}}
+
+/* Integration 01: deliberate node hover, especially while constructing a link. */
+.node .body{transition:stroke .12s ease,stroke-width .12s ease,fill .12s ease}
+.node.hovered .body{stroke:#176b8c!important;stroke-width:3!important}
+.node.link-target .body{fill:#d7e9f2!important;stroke:#176b8c!important;stroke-width:3.5!important}
+.node.hovered .label{font-weight:750;fill:#176b8c}
+.node.link-target .label{fill:#176b8c;font-weight:800}
+.node .hover-hint{font-size:9px;fill:#176b8c;stroke:#f8f8f8;stroke-width:3px;paint-order:stroke;pointer-events:none}
+#liveNotice{margin-top:9px;font-size:10px;color:#666;line-height:1.5}
 </style></head><body><div class="app">
 <main class="canvas" id="canvas" aria-label="Interactive concept graph">
 <svg id="graph" aria-label="Concept nodes and connections"><g id="viewport"><g id="edges"></g><g id="nodes"></g></g></svg>
 </main>
 <div class="floating brandbar"><span class="brand">atlas.</span><span class="descriptor">Philosophical research</span></div>
 <section class="floating discovery" id="left" aria-label="Discover concepts"><header class="floating-header"><h2>Discover <span class="hidden-header-count" id="hiddenHeaderCount" hidden></span></h2><div class="header-actions"><button type="button" class="help-btn" data-help="left" aria-label="Show left help" aria-controls="help-left" aria-expanded="false">?</button><button class="collapse-btn" data-toggle="left" aria-label="Collapse discovery panel" aria-expanded="true">−</button></div></header><div class="panel-content"><form class="searchbar" id="searchForm"><input id="query" type="search" autocomplete="off" placeholder="Find or add a concept…" aria-label="Search a concept"><button aria-label="Add concept">↗</button></form><p class="panel-help" id="help-left" hidden>Search places known or new concepts in the graph. Click empty canvas or press Escape to dismiss node actions. Hidden concepts can be restored here.</p><div class="sectionhead">Starting points</div><div id="suggestions"></div><div class="sectionhead">Hidden concepts <span class="source-count" id="hiddenCount" aria-live="polite">0</span></div><div id="hiddenConcepts" class="hidden-concepts"></div><div class="sectionhead">Connection key</div><div class="legend"><div><span class="line"></span> Suggested association</div><div><span class="line dash"></span> Your connection</div></div></div></section>
-<aside class="right-rail" aria-label="Concept and collection workspace"><section class="floating inspector" id="right" aria-label="Concept inspector"><header class="floating-header"><h2>Concept / Reference</h2><div class="header-actions"><button type="button" class="help-btn" data-help="right" aria-label="Show right help" aria-controls="help-right" aria-expanded="false">?</button><button class="collapse-btn" data-toggle="right" aria-label="Collapse reference panel" aria-expanded="true">−</button></div></header><div class="panel-content"><p class="panel-help" id="help-right" hidden>References are starting points for reading, not validation of every displayed concept association. Select a node for its details.</p><div id="detail"></div></div></section>
+<aside class="right-rail" aria-label="Concept and collection workspace"><section class="floating inspector" id="right" aria-label="Concept inspector"><header class="floating-header"><h2>Concept / Reference</h2><div class="header-actions"><button type="button" class="help-btn" data-help="right" aria-label="Show right help" aria-controls="help-right" aria-expanded="false">?</button><button class="collapse-btn" data-toggle="right" aria-label="Collapse reference panel" aria-expanded="true">−</button></div></header><div class="panel-content"><p class="panel-help" id="help-right" hidden>References are starting points for reading, not validation of every displayed concept association. Select a node for its details.</p><div id="detail"></div><p id="liveNotice" role="status" aria-live="polite"></p></div></section>
 <section class="floating collector collapsed" id="collector" aria-label="Research collection"><header class="floating-header"><h2>Collection <span class="collector-count" id="collectionCount">0 concepts</span></h2><div class="header-actions"><button type="button" class="maximize-btn" id="maximizeCollection" aria-label="Expand collection workspace" title="Expand collection workspace" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg></button><button type="button" class="help-btn" data-help="collector" aria-label="Show collector help" aria-controls="help-collector" aria-expanded="false">?</button><button class="collapse-btn" data-toggle="collector" aria-label="Expand collection panel" aria-expanded="false">+</button></div></header><div class="panel-content" tabindex="-1"><p class="panel-help" id="help-collector" hidden>Collect concepts for deduplicated references and searches. Link two nodes to construct a provisional research pathway. Neither manual links nor search results validate a philosophical claim.</p><div class="collection-summary" id="collectionSummary"></div><div class="sectionhead">Collected concepts</div><div class="chips" id="collectedChips"></div><div class="sectionhead">Known references <span class="source-count" id="sourceCount"></span></div><div class="combinations" id="combinations"></div><section class="pathways-block" aria-label="Constructed pathways"><div class="sectionhead">Constructed pathways <span class="source-count" id="pathCount">0</span></div><div class="pathways-intro">Provisional links you have made between concepts. These are research directions, not established philosophical claims.</div><div id="constructedPaths" class="constructed-paths"></div></section><div class="sectionhead">Search points</div><div class="search-points" id="searchPoints"></div><div class="actionrow"><button class="quiet" id="clearCollection">Clear collection</button></div></div></section>
 </aside><div class="modal-shade" id="modalShade" hidden></div>
-<section class="floating budgetpanel collapsed" id="budget" aria-label="Usage and data"><header class="floating-header"><h2>Data allowance · $0.00</h2><div class="header-actions"><button type="button" class="help-btn" data-help="budget" aria-label="Show budget help" aria-controls="help-budget" aria-expanded="false">?</button><button class="collapse-btn" data-toggle="budget" aria-label="Expand usage panel" aria-expanded="false">+</button></div></header><div class="panel-content"><div class="budgetrow"><strong>$0.00 used</strong><span>$1.00 daily limit</span></div><div class="meter"><div style="width:0%"></div></div><p class="panel-help" id="help-budget" hidden>Demonstration only. No API requests or credits consumed. The allowance shown is illustrative.</p><div class="sectionhead">Provenance</div><p class="small">Sample associations; not verified philosophical claims.</p></div></section>
+<section class="floating budgetpanel collapsed" id="budget" aria-label="Usage and data"><header class="floating-header"><h2>Data allowance · $0.00</h2><div class="header-actions"><button type="button" class="help-btn" data-help="budget" aria-label="Show budget help" aria-controls="help-budget" aria-expanded="false">?</button><button class="collapse-btn" data-toggle="budget" aria-label="Expand usage panel" aria-expanded="false">+</button></div></header><div class="panel-content"><div class="budgetrow"><strong id="actualCost">$0.00 paid</strong><span id="lookupBudget">Wikimedia only</span></div><div class="meter"><div style="width:0%"></div></div><p class="panel-help" id="help-budget" hidden>Only free Wikimedia endpoints are enabled. OpenAlex is disabled. The local daily request limit is a courtesy limit, not a dollar charge.</p><div class="sectionhead">Provenance</div><p class="small" id="sourceMode">Sample concepts and live encyclopedia links. Outgoing links are not established philosophical relationships.</p></div></section>
 <nav class="floating controlpanel" aria-label="Canvas controls"><button id="zoomIn" data-tip="Zoom in" title="Zoom in" aria-label="Zoom in">+</button><button id="zoomOut" data-tip="Zoom out" title="Zoom out" aria-label="Zoom out">−</button><button id="fit" data-tip="Fit graph to viewport" title="Fit graph" aria-label="Fit graph">⌗</button><button id="reset" data-tip="Reset exploration" title="Reset exploration">↺</button><button id="export" data-tip="Export research JSON" title="Export research JSON">↓</button></nav>
 <div id="counter" class="statusline" aria-live="polite"></div>
 </div>
@@ -168,12 +177,33 @@ const catalog={
  surveillance:{desc:'Monitoring, observation and its implications for freedom, privacy and power.',links:['autonomy','technology','ethics'],refs:[['Privacy','Stanford Encyclopedia of Philosophy','https://plato.stanford.edu/entries/privacy/']]},
  'speculative design':{desc:'A design practice using hypothetical and critical propositions to explore possible futures and present conditions.',links:['technology','ethics','artificial intelligence'],refs:[['Speculative design','Wikipedia','https://en.wikipedia.org/wiki/Speculative_design']]}
 };
-const nodes=new Map(), edges=new Map();let selected='autonomy',scale=1,tx=0,ty=0,drag=null,pan=null;const collected=new Set();const visitHistory=[];let menuOpen=false,linkDraft=null,unlinkDraft=null;
+const nodes=new Map(), edges=new Map();let selected='autonomy',scale=1,tx=0,ty=0,drag=null,pan=null;const collected=new Set();const visitHistory=[];let menuOpen=false,linkDraft=null,unlinkDraft=null;const requested=new Set(),loading=new Set();
 const $=s=>document.querySelector(s), svgNS='http://www.w3.org/2000/svg';const mk=(tag,attrs,txt)=>{let e=document.createElementNS(svgNS,tag);for(const[k,v]of Object.entries(attrs||{}))e.setAttribute(k,v);if(txt!==undefined)e.textContent=txt;return e};
 const escapeHtml=s=>s.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));const label=s=>s.charAt(0).toUpperCase()+s.slice(1);const key=(a,b)=>[a,b].sort().join('|');
 function addNode(id,x,y){id=id.toLowerCase().trim();if(nodes.has(id))return nodes.get(id);const n={id,x,y,expanded:false,visible:true,origin:catalog[id]?'catalog':'user'};nodes.set(id,n);return n}
 function addEdge(a,b,user=false){if(a===b)return;const k=key(a,b);if(!edges.has(k))edges.set(k,{a,b,user});}
 function catalogTargets(id){return (catalog[id]?.links||[]).filter(t=>t!==id).slice(0,7)}
+async function refreshUsage(){try{const r=await fetch('/api/status');if(!r.ok)return;const d=await r.json();$('#lookupBudget').textContent=`${d.lookups_today}/${d.daily_lookup_limit} lookups today`;$('#actualCost').textContent='$0.00 paid';$('#sourceMode').textContent='Live Wikipedia/Wikidata references, plus sample associations. OpenAlex disabled; encyclopedia links are not philosophical claims.'}catch{}}
+async function lookupConcept(id,autoExpand=false){
+ if(requested.has(id)||loading.has(id))return;
+ loading.add(id);$('#liveNotice').textContent=`Looking up ${label(id)}…`;
+ try{
+  const r=await fetch('/api/concept?term='+encodeURIComponent(id));const d=await r.json();
+  if(!r.ok)throw new Error(d.error||'Lookup failed');
+  requested.add(id);
+  if(d.matched){
+   const old=catalog[id];const liveLinks=(d.links||[]).map(x=>x.toLowerCase()).filter(x=>x!==id);
+   const existing=(old?.links||[]);
+   const refs=(old?.refs||[]).slice();
+   for(const ref of d.references||[]){if(!refs.some(x=>x[2]===ref.url))refs.push([ref.title,ref.publisher,ref.url])}
+   catalog[id]={desc:old?.desc||`Related article: ${d.title}. Suggestions are outgoing encyclopedia links, not validated philosophical relationships.`,links:[...new Set([...liveLinks,...existing])].slice(0,15),refs,provenance:'Wikipedia article links'};
+   const node=nodes.get(id);if(node){node.origin='catalog';if(autoExpand){node.expanded=false;expand(id)}}
+   $('#liveNotice').textContent=`${d.cached?'Cached':'Live'} references found for ${label(id)}. Connections represent encyclopedia navigation.`;
+  }else $('#liveNotice').textContent=`No encyclopedia article match for ${label(id)}. You can still collect and link it manually.`;
+  render();details();renderCollection();
+ }catch(e){$('#liveNotice').textContent=e.message+' Sample concepts remain available.'}
+ finally{loading.delete(id);refreshUsage()}
+}
 function availableToExpand(id){return catalogTargets(id).some(t=>!nodes.has(t)||!nodes.get(t).visible)}
 function availableToCollapse(id){return catalogTargets(id).some(t=>nodes.get(t)?.visible)}
 function userLinksFor(id){return [...edges.values()].filter(e=>e.user&&(e.a===id||e.b===id))}
@@ -198,7 +228,7 @@ function renderCollection(){
  }}
  const list=[...sources.values()];
  $('#sourceCount').textContent=`${list.length}`;
- $('#combinations').innerHTML=list.length?list.map(r=>`<div class="source-item"><a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.title)} <span aria-hidden="true">↗</span></a><div class="meta">${escapeHtml(r.publisher)} · ${r.concepts.map(escapeHtml).join(', ')}</div></div>`).join(''):'<p class="empty">No known references in this sample for the collected concepts.</p>';
+ $('#combinations').innerHTML=list.length?list.map(r=>`<div class="source-item"><a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.title)} <span aria-hidden="true">↗</span></a><div class="meta">${escapeHtml(r.publisher)} · ${r.concepts.map(escapeHtml).join(', ')}</div></div>`).join(''):'<p class="empty">No reference links currently available for this collection.</p>';
  const queries=[];
  if(ids.length){
    const terms=ids.map(label).join(' ');
@@ -235,12 +265,14 @@ function render(){
   if(n.origin==='user')group.append(mk('rect',{class:'body',x:-7,y:-7,width:14,height:14,rx:2}));else group.append(mk('circle',{class:'body',r:n.id===selected?9:7}));
   if(n.id===selected){if(n.origin==='user')group.append(mk('rect',{class:'halo',x:-13,y:-13,width:26,height:26,rx:4}));else group.append(mk('circle',{class:'halo',r:13}))}
   group.append(mk('text',{class:'label','text-anchor':'middle',y:24},label(n.id)));
+  group.addEventListener('pointerenter',()=>{group.classList.add('hovered');if(linkDraft&&linkDraft!==n.id||unlinkDraft&&unlinkDraft!==n.id)group.classList.add('link-target');if(linkDraft||unlinkDraft)group.append(mk('text',{class:'hover-hint','text-anchor':'middle',y:-21},linkDraft?'Link here':'Unlink here'))});
+  group.addEventListener('pointerleave',()=>{group.classList.remove('hovered','link-target');group.querySelectorAll('.hover-hint').forEach(x=>x.remove())});
   if(n.id===selected&&menuOpen){
    const actions=[];
    if(n.origin==='catalog'){
-    if(availableToExpand(n.id))actions.push({kind:'explore',symbol:'+',caption:'Explore',run:()=>{expand(n.id);details()}});
+    if(availableToExpand(n.id))actions.push({kind:'explore',symbol:'+',caption:'Explore',run:()=>{expand(n.id);void lookupConcept(n.id,true);details()}});
     if(availableToCollapse(n.id))actions.push({kind:'explore',symbol:'−',caption:'Collapse',run:()=>{collapse(n.id);details()}});
-   }else actions.push({kind:'explore',symbol:'+',caption:'Link',run:()=>{linkDraft=n.id;unlinkDraft=null;menuOpen=false;render();details()}});
+   }else {actions.push({kind:'explore',symbol:'+',caption:'Discover',run:()=>{void lookupConcept(n.id,true)}});actions.push({kind:'explore',symbol:'+',caption:'Link',run:()=>{linkDraft=n.id;unlinkDraft=null;menuOpen=false;render();details()}})}
    if(userLinksFor(n.id).length)actions.push({kind:'unlink',symbol:'−',caption:'Unlink',run:()=>{unlinkDraft=n.id;linkDraft=null;menuOpen=false;render();details()}});
    if(visitHistory.length)actions.push({kind:'return',symbol:'↶',caption:'Return',run:returnToPrevious});
    actions.push({kind:collected.has(n.id)?'remove':'collect',symbol:collected.has(n.id)?'×':'+',caption:collected.has(n.id)?'Remove':'Collect',run:()=>toggleCollect(n.id)});
@@ -273,8 +305,8 @@ function renderPositions(){for(const e of $('#edges').children){const i=[...$('#
 function details(){const d=catalog[selected],refs=d?.refs||[],n=nodes.get(selected);$('#detail').innerHTML=`<span class="tag">${d?'Indexed concept':'Research keyword'}</span><h3>${escapeHtml(label(selected))}</h3><p class="small">${d?.desc||'User-introduced concept. Collect it for searches, or choose Link on the node then select another node to create a provisional pathway.'}</p>${linkDraft?`<p class="small draft-note">Linking from <strong>${escapeHtml(label(linkDraft))}</strong> — select another node to connect, or press Escape to cancel.</p>`:''}${unlinkDraft?`<p class="small draft-note">Unlinking <strong>${escapeHtml(label(unlinkDraft))}</strong> — select a connected node to unlink, or press Escape to cancel.</p>`:''}<div class="divider"></div><div class="sectionhead">Reference pathways</div>${refs.length?refs.map(r=>`<div class="ref"><a target="_blank" rel="noopener noreferrer" href="${r[2]}">${escapeHtml(r[0])} ↗</a><div class="meta">${escapeHtml(r[1])} · External reference</div></div>`).join(''):'<p class="empty">No reference assigned in the sample dataset.</p>'}`}
 function chooseNode(id){choose(id)}
 
-function start(id){nodes.clear();edges.clear();selected=id;menuOpen=false;linkDraft=null;visitHistory.length=0;renderCollection();const n=addNode(id,0,0);n.visible=true;tx=$('#canvas').clientWidth/2;ty=$('#canvas').clientHeight/2;scale=1;expand(id);choose(id);menuOpen=false;render();fit()}
-function addSearch(q){const id=q.toLowerCase().trim().replace(/\s+/g,' ');if(!id)return;if(!nodes.has(id)){const base=nodes.get(selected)||{x:0,y:0};addNode(id,base.x+200,base.y+100)}nodes.get(id).visible=true;chooseNode(id);centerOn(id)}
+function start(id){nodes.clear();edges.clear();selected=id;menuOpen=false;linkDraft=null;visitHistory.length=0;renderCollection();const n=addNode(id,0,0);n.visible=true;tx=$('#canvas').clientWidth/2;ty=$('#canvas').clientHeight/2;scale=1;expand(id);choose(id);menuOpen=false;render();fit();void lookupConcept(id,true)}
+function addSearch(q){const id=q.toLowerCase().trim().replace(/\s+/g,' ');if(!id)return;if(!nodes.has(id)){const base=nodes.get(selected)||{x:0,y:0};addNode(id,base.x+200,base.y+100)}nodes.get(id).visible=true;chooseNode(id);centerOn(id);void lookupConcept(id,true)}
 function centerOn(id){const n=nodes.get(id);tx=$('#canvas').clientWidth/2-n.x*scale;ty=$('#canvas').clientHeight/2-n.y*scale;transform()}
 function fit(){const all=[...nodes.values()].filter(n=>n.visible);if(!all.length)return;const xs=all.map(n=>n.x),ys=all.map(n=>n.y),w=Math.max(...xs)-Math.min(...xs)+210,h=Math.max(...ys)-Math.min(...ys)+130;scale=Math.max(.35,Math.min(1.2,Math.min(($('#canvas').clientWidth-80)/w,($('#canvas').clientHeight-90)/h)));tx=$('#canvas').clientWidth/2-(Math.max(...xs)+Math.min(...xs))/2*scale;ty=$('#canvas').clientHeight/2-(Math.max(...ys)+Math.min(...ys))/2*scale;transform()}
 $('#suggestions').innerHTML=['autonomy','feminist philosophy','surveillance','artificial intelligence','speculative design'].map(c=>`<button class="navitem" data-concept="${c}"><span>${label(c)}</span><span class="count">↗</span></button>`).join('');document.querySelectorAll('[data-concept]').forEach(b=>b.onclick=()=>{start(b.dataset.concept);void 0});$('#searchForm').onsubmit=e=>{e.preventDefault();addSearch($('#query').value);$('#query').value='';void 0};
@@ -303,5 +335,5 @@ $('#maximizeCollection').addEventListener('click',ev=>{ev.stopPropagation();setC
 $('#modalShade').addEventListener('click',()=>setCollectionMaximized(false));
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if($('#collector').classList.contains('maximized'))setCollectionMaximized(false);else if(linkDraft||unlinkDraft||menuOpen){linkDraft=null;unlinkDraft=null;menuOpen=false;render();details()}}});
 
-$('#clearCollection').onclick=()=>{collected.clear();renderCollection();render();details()};start('autonomy');
+$('#clearCollection').onclick=()=>{collected.clear();renderCollection();render();details()};start('autonomy');refreshUsage();
 </script></body></html>
