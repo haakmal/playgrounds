@@ -11,6 +11,9 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlparse, quote
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError, URLError
+import socket
+import re
 import json
 import os
 import threading
@@ -22,13 +25,13 @@ LOCK = threading.Lock()
 DAILY_LIMIT = 120  # Wikimedia lookups; NOT a monetary allowance
 MAX_CACHE = 250
 REQUESTS = {"day": "", "count": 0}
-UA = "PhilosophicalAtlasResearchPrototype/0.4 (noncommercial local research interface)"
+UA = os.environ.get("ATLAS_USER_AGENT", "PhilosophicalAtlas/0.5 (local educational research prototype; https://www.mediawiki.org/wiki/API:Main_page)")
 
 
 def upstream(host, params):
     url = f"https://{host}/w/api.php?" + urlencode(params)
     req = Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
-    with urlopen(req, timeout=9) as response:
+    with urlopen(req, timeout=12) as response:
         return json.load(response)
 
 
@@ -56,8 +59,8 @@ def philosophy_categories(categories):
 def classify_article_titles(titles):
     """Batch category checks so generic wiki outbound links cannot spread indefinitely."""
     qualified = {}
-    for pos in range(0, len(titles), 50):
-        batch = titles[pos:pos + 50]
+    for pos in range(0, len(titles), 15):
+        batch = titles[pos:pos + 15]
         data = upstream("en.wikipedia.org", {
             "action": "query", "prop": "categories", "titles": "|".join(batch),
             "cllimit": "max", "format": "json", "redirects": "1",
@@ -70,6 +73,36 @@ def classify_article_titles(titles):
         # This is intentionally a strict filter; partial category results are
         # not used to infer relevance beyond what Wikimedia explicitly returns.
     return qualified
+
+
+def article_summary(title):
+    """Small, optional plain-text intro supplied by the Wikipedia TextExtracts API.
+
+    Separate from discovery: an unavailable intro must not discard useful links.
+    """
+    try:
+        data = upstream("en.wikipedia.org", {
+            "action": "query", "prop": "extracts", "titles": title,
+            "exintro": "1", "explaintext": "1", "exsentences": "2",
+            "redirects": "1", "format": "json",
+        })
+        page = next(iter(data.get("query", {}).get("pages", {}).values()), {})
+        text = re.sub(r"\s+", " ", page.get("extract", "")).strip()
+        return text[:650].rstrip() + ("…" if len(text) > 650 else "")
+    except Exception:
+        return ""
+
+
+def upstream_diagnostic(exc):
+    if isinstance(exc, HTTPError):
+        return ("Wikimedia returned HTTP " + str(exc.code) +
+                (" (access may be blocked: verify User-Agent and connection)." if exc.code == 403 else
+                 " (try again later)." if exc.code in (429, 500, 502, 503, 504) else "."))
+    if isinstance(exc, (TimeoutError, socket.timeout)):
+        return "The Wikimedia request timed out. Check your connection and retry."
+    if isinstance(exc, URLError):
+        return "Cannot reach Wikimedia: " + str(exc.reason)[:130]
+    return "Wikimedia request could not be completed (" + type(exc).__name__ + ")."
 
 
 def concept_lookup(term):
@@ -94,7 +127,7 @@ def concept_lookup(term):
     # Only known philosophical candidates may enter the graph. General search
     # terms themselves can still be explored as manually introduced concepts.
     try:
-        relevance = classify_article_titles(outbound[:150])
+        relevance = classify_article_titles(outbound[:60])
     except Exception:
         relevance = {}  # Fail closed; never display unfiltered Wikipedia links.
     related = [t for t in outbound if t.casefold() in relevance and t.casefold() != title.casefold()][:10]
@@ -112,9 +145,11 @@ def concept_lookup(term):
             refs.append({"title": candidate.get("label", title), "publisher": "Wikidata", "url": "https://www.wikidata.org/wiki/" + wikidata_id})
     except Exception:
         pass
+    summary = article_summary(title)
     return {"query": term, "matched": True, "title": title, "links": related,
+            "summary": summary, "summary_source": "Wikipedia" if summary else None,
             "references": refs, "wikidata_id": wikidata_id,
-            "filter": "philosophy_categories_v1", "candidates_checked": min(len(outbound), 150),
+            "filter": "philosophy_categories_v1", "candidates_checked": min(len(outbound), 60),
             "candidates_accepted": len(related),
             "source": "Wikipedia articles passing philosophy-category filter (research associations only)"}
 
@@ -161,7 +196,10 @@ class Handler(SimpleHTTPRequestHandler):
             try:
                 result = concept_lookup(term)
             except Exception as exc:
-                return self.send_json(503, {"error": "Wikimedia is unavailable; sample graph remains available.", "detail": type(exc).__name__})
+                print(f"Wikimedia lookup failed for {term!r}: {type(exc).__name__}: {exc}", flush=True)
+                return self.send_json(503, {"error": upstream_diagnostic(exc),
+                                            "detail": type(exc).__name__,
+                                            "sample_available": True})
             with LOCK:
                 CACHE[k] = result
                 while len(CACHE) > MAX_CACHE:

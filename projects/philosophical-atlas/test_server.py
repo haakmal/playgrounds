@@ -57,5 +57,21 @@ class ConceptTests(TestCase):
         self.assertEqual(result['links'], [])
 
 
+
+class SummaryAndDiagnosticsTests(TestCase):
+    def test_summary_is_plain_text_and_attributed(self):
+        response = {'query': {'pages': {'55': {'extract': '  Autonomy is the capacity\n to govern oneself.   Another sentence.'}}}}
+        with patch.object(server, 'upstream', return_value=response):
+            self.assertEqual(server.article_summary('Autonomy'), 'Autonomy is the capacity to govern oneself. Another sentence.')
+
+    def test_summary_failure_does_not_fail_discovery(self):
+        with patch.object(server, 'upstream', side_effect=OSError('down')):
+            self.assertEqual(server.article_summary('Autonomy'), '')
+
+    def test_http_error_is_not_masked_as_generic_unavailable(self):
+        from urllib.error import HTTPError
+        err = HTTPError('https://en.wikipedia.org', 403, 'Forbidden', None, None)
+        self.assertIn('HTTP 403', server.upstream_diagnostic(err))
+
 if __name__ == '__main__':
     main()
