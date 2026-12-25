@@ -435,4 +435,7 @@ $('#modalShade').addEventListener('click',()=>setCollectionMaximized(false));
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if($('#collector').classList.contains('maximized'))setCollectionMaximized(false);else if(linkDraft||unlinkDraft||menuOpen){linkDraft=null;unlinkDraft=null;menuOpen=false;render();details()}}});
 
 $('#clearCollection').onclick=()=>{collected.clear();renderCollection();render();details()};start('autonomy');refreshUsage();
-</script></body></html>
+</script><!-- BEGIN PLAYGROUNDS UTILITY -->
+<script defer src="/assets/playgrounds-utility.js" data-playgrounds-utility data-project="philosophical-atlas"></script>
+<!-- END PLAYGROUNDS UTILITY -->
+</body></html>
